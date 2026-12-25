@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обводка на листе</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171717;color:white;font:16px -apple-system,sans-serif}
+header{padding:15px;text-align:center;font-weight:bold;background:#252525}
+#stage{height:60vh;min-height:320px;position:relative;overflow:hidden;background:#333}
+video{width:100%;height:100%;object-fit:cover}
+#img{position:absolute;width:65%;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.55;touch-action:none}
+.controls{padding:14px;display:grid;gap:12px}button{padding:13px;border:0;border-radius:10px;font-weight:bold}
+.row{display:flex;align-items:center;gap:10px}.row label{width:100px;font-size:14px}.row input{flex:1}
+#hint{text-align:center;color:#bbb;padding:8px}
+</style>
+<header>✏️ Обводка на листе</header>
+<div id="stage"><video id="cam" autoplay playsinline muted></video><div id="hint">Включи камеру и выбери рисунок</div><img id="img" hidden></div>
+<div class="controls">
+<div class="row"><button id="start">Включить камеру</button><button id="pick">Выбрать рисунок</button><input id="file" type="file" accept="image/*" hidden></div>
+<div class="row"><label>Прозрачность</label><input id="op" type="range" min=".05" max="1" step=".05" value=".55"></div>
+<div class="row"><label>Размер</label><input id="sz" type="range" min="20" max="150" value="65"></div>
+<small>Перетаскивай рисунок пальцем, чтобы двигать его по экрану.</small>
+</div>
+<script>
+const cam=document.querySelector('#cam'),img=document.querySelector('#img'),hint=document.querySelector('#hint');
+document.querySelector('#start').onclick=async()=>{try{cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});hint.hidden=true}catch(e){alert('Для камеры нужен Safari и разрешение на камеру. В локальном файле iPhone может блокировать доступ — тогда приложение нужно разместить на защищённом сайте (HTTPS).')}};
+document.querySelector('#pick').onclick=()=>document.querySelector('#file').click();
+document.querySelector('#file').onchange=e=>{if(e.target.files[0]){img.src=URL.createObjectURL(e.target.files[0]);img.hidden=false}};
+document.querySelector('#op').oninput=e=>img.style.opacity=e.target.value;
+document.querySelector('#sz').oninput=e=>img.style.width=e.target.value+'%';
+let down=false,x=0,y=0,l=50,t=50;
+img.onpointerdown=e=>{down=true;img.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY;l=parseFloat(img.style.left)||50;t=parseFloat(img.style.top)||50};
+img.onpointermove=e=>{if(!down)return;let r=document.querySelector('#stage').getBoundingClientRect();img.style.left=l+(e.clientX-x)/r.width*100+'%';img.style.top=t+(e.clientY-y)/r.height*100+'%'};
+img.onpointerup=()=>down=false;
+</script></html>
